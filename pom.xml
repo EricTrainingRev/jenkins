@@ -56,6 +56,15 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- Declared with no execution binding so "mvn surefire-report:report-only"
+                 resolves to this version. The Jenkinsfile invokes the goal in the
+                 Test stage's post block so the report is generated even when tests
+                 fail — a package-phase binding would be skipped on failure. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-report-plugin</artifactId>
+                <version>3.5.6</version>
+            </plugin>
         </plugins>
     </build>
 

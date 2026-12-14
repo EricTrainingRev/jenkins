@@ -47,10 +47,21 @@ pipeline {
         // that step comes from the JUnit plugin, so it is left out here.
         // Test output still appears in the build console log; you just lose
         // the test trend graph in the Jenkins UI.
+        // The post block generates the HTML report whether tests pass or
+        // fail — surefire writes its XML reports either way, and
+        // "report-only" just renders them. It runs even when "mvn test"
+        // fails (the failure still fails the stage and skips Package).
         stage('Test') {
             steps {
                 dir('repo') {
                     sh 'mvn test'
+                }
+            }
+            post {
+                always {
+                    dir('repo') {
+                        sh 'mvn surefire-report:report-only'
+                    }
                 }
             }
         }
@@ -71,12 +82,15 @@ pipeline {
         }
     }
 
-    // Runs after all stages finish. "success" = only when the whole pipeline
-    // is green. archiveArtifacts is CORE Jenkins (not a plugin), so it stays.
-    // Saves the built jar as a build artifact so it can be downloaded from
-    // the build page — without this, the jar is deleted when the workspace
-    // is cleaned up. The glob points into the repo/ subdirectory.
+    // Runs after all stages finish. archiveArtifacts is CORE Jenkins (not a
+    // plugin), so it stays. The report is archived on EVERY outcome (always)
+    // so a failed test run still leaves a readable report; the jar is only
+    // archived on success. Without archiving, both are deleted when the
+    // workspace is cleaned up. The globs point into the repo/ subdirectory.
     post {
+        always {
+            archiveArtifacts artifacts: 'repo/target/site/surefire-report.html', fingerprint: true
+        }
         success {
             archiveArtifacts artifacts: 'repo/target/jenkins*.jar', fingerprint: true
         }
