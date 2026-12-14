@@ -89,7 +89,7 @@ pipeline {
     // workspace is cleaned up. The globs point into the repo/ subdirectory.
     post {
         always {
-            archiveArtifacts artifacts: 'repo/target/site/surefire-report.html', fingerprint: true
+            archiveArtifacts artifacts: 'repo/target/reports/**', fingerprint: true
         }
         success {
             archiveArtifacts artifacts: 'repo/target/jenkins*.jar', fingerprint: true
