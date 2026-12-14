@@ -66,7 +66,7 @@ pipeline {
     // when the workspace is cleaned up.
     post {
         success {
-            archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+            archiveArtifacts artifacts: 'target/jenkins*.jar', fingerprint: true
         }
     }
 }
